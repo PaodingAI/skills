@@ -21,6 +21,9 @@ const DOCUMENT_FORMATS = Object.freeze({
   jpg: { mime: "image/jpeg", magic: Buffer.from([0xff, 0xd8, 0xff]) },
   jpeg: { mime: "image/jpeg", magic: Buffer.from([0xff, 0xd8, 0xff]) },
   png: { mime: "image/png", magic: Buffer.from("\x89PNG\r\n\x1a\n", "binary") },
+  doc: { mime: "application/msword", magic: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) },
+  xls: { mime: "application/vnd.ms-excel", magic: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) },
+  ppt: { mime: "application/vnd.ms-powerpoint", magic: Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) },
   docx: {
     mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     magic: Buffer.from("PK"),
@@ -246,7 +249,7 @@ async function validateAndExtract(archive, resultDirectory) {
   }
   if (files.size > 0 && uncompressedBytes === 0) fail("result archive has invalid file sizes");
   await mkdir(resultDirectory, { recursive: true, mode: 0o700 });
-  await run("unzip", ["-q", archive, "-d", resultDirectory], path.dirname(archive));
+  await run("unzip", ["-DD", "-q", archive, "-d", resultDirectory], path.dirname(archive));
   let total = 0;
   async function inspect(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
